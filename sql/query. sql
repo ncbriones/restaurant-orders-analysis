@@ -1,0 +1,108 @@
+-- SQL Queries used
+
+-- Data Cleaning
+CREATE OR REPLACE VIEW `restaurant_analysis.vw_cleaned_orders` AS
+SELECT 
+  o.order_details_id,
+  o.order_id,
+  CAST(o.order_date AS DATE) AS order_date,
+  FORMAT_DATE('%A', CAST(o.order_date AS DATE)) AS day_of_week,
+  CAST(o.order_time AS TIME) AS order_time,
+  EXTRACT(HOUR FROM CAST(o.order_time AS TIME)) AS order_hour,
+  CASE 
+    WHEN EXTRACT(HOUR FROM CAST(o.order_time AS TIME)) <= 14 THEN 'Lunch'
+    WHEN EXTRACT(HOUR FROM CAST(o.order_time AS TIME)) <= 16 THEN 'Afternoon'
+    ELSE 'Dinner'
+  END AS part_of_day,
+  o.item_id,
+  m.item_name,
+  m.category AS cuisine,
+  m.price
+FROM `restaurant_analysis.order_details` o
+INNER JOIN `restaurant_analysis.menu_items` m
+  ON o.item_id = m.menu_item_id
+WHERE o.item_id IS NOT NULL;
+
+-- Cards
+SELECT 
+  COUNT(DISTINCT order_id) AS total_orders,
+  COUNT(order_details_id) AS total_items_sold,
+  ROUND(SUM(price), 2) AS total_revenue,
+  ROUND(SUM(price) / COUNT(DISTINCT order_id), 2) AS average_order_value,
+  ROUND(COUNT(order_details_id) / COUNT(DISTINCT order_id), 2) AS avg_items_per_order,
+  ROUND(COUNT(DISTINCT order_id) / COUNT(DISTINCT order_date), 1) AS avg_daily_orders
+FROM `restaurant_analysis.vw_cleaned_orders`;
+
+
+-- Top 5 Most Ordered Items
+SELECT 
+  item_name,
+  cuisine,
+  COUNT(order_details_id) AS units_sold,
+  ROUND(SUM(price), 2) AS total_revenue
+FROM `restaurant_analysis.vw_cleaned_orders`
+GROUP BY item_name, cuisine
+ORDER BY units_sold DESC
+LIMIT 5;
+
+
+-- Bottom 5 Least Ordered Items
+SELECT 
+  item_name,
+  cuisine,
+  COUNT(order_details_id) AS units_sold,
+  ROUND(SUM(price), 2) AS total_revenue
+FROM `restaurant_analysis.vw_cleaned_orders`
+GROUP BY item_name, cuisine
+ORDER BY units_sold ASC
+LIMIT 5;
+
+
+-- Total Revenue & Average Price by Cuisine
+SELECT 
+  m.category AS cuisine,
+  COUNT(DISTINCT m.menu_item_id) AS menu_item_count,
+  ROUND(AVG(m.price), 2) AS avg_menu_price,
+  COUNT(o.order_details_id) AS total_items_sold,
+  ROUND(SUM(o.price), 2) AS total_revenue
+FROM `restaurant_analysis.menu_items` m
+LEFT JOIN `restaurant_analysis.vw_cleaned_orders` o
+  ON m.menu_item_id = o.item_id
+GROUP BY m.category
+ORDER BY total_revenue DESC;
+
+
+-- Hourly Order Trend
+SELECT 
+  order_hour,
+  COUNT(DISTINCT order_id) AS total_orders,
+  ROUND(SUM(price), 2) AS total_revenue
+FROM `restaurant_analysis.vw_cleaned_orders`
+GROUP BY order_hour
+ORDER BY order_hour ASC;
+
+
+-- Revenue Share by Part of the Day
+SELECT 
+  part_of_day,
+  COUNT(DISTINCT order_id) AS total_orders,
+  ROUND(SUM(price), 2) AS total_revenue,
+  ROUND(SUM(price) * 100.0 / SUM(SUM(price)) OVER(), 2) AS revenue_share_pct
+FROM `restaurant_analysis.vw_cleaned_orders`
+GROUP BY part_of_day
+ORDER BY total_revenue DESC;
+
+
+-- Top 10 Highest-Spend Orders Breakdown
+SELECT 
+  order_id,
+  order_date,
+  day_of_week,
+  part_of_day,
+  COUNT(order_details_id) AS total_items_sold,
+  ROUND(SUM(price), 2) AS total_spend,
+  STRING_AGG(item_name, ', ' ORDER BY item_name) AS items_purchased
+FROM `restaurant_analysis.vw_cleaned_orders`
+GROUP BY order_id, order_date, day_of_week, part_of_day
+ORDER BY total_spend DESC
+LIMIT 10;
