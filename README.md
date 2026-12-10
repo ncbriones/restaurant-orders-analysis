@@ -31,7 +31,7 @@ This project analyzes 5,343 customer orders (12,097 individual items sold) acros
 
 #### Recommendations:
 
-- **Trim or Revamp Bottom-Performing Menu Items:** Evaluate removing or reformulating low-volume dishes especially **Chicken Tacos (123 units)**, **Potstickers (205)**, and **Cheese Lasagna (207)**—to cut perishable ingredient waste and simplify kitchen prep.
+- **Trim or Revamp Bottom-Performing Menu Items:** Evaluate removing or reformulating low-volume dishes especially **Chicken Tacos (123 units)**, **Potstickers (205)**, and **Cheese Lasagna (207)** to cut perishable ingredient waste and simplify kitchen prep.
 - **Expand Asian & Italian Menu Offerings:** Develop new mid-to-premium dishes in **Asian** and **Italian** cuisines, which lead overall revenue and anchor high-spend group orders.
 - **Align Staffing & Promotions to Rush Curves:** Schedule peak kitchen and server coverage for the **12 PM–1 PM** and **5 PM–6 PM** rushes, and introduce **Afternoon (2 PM–4 PM)** happy-hour combos or bundle deals around top sellers like **Hamburger** and **Edamame** to lift off-peak traffic and Average Order Value.
 
